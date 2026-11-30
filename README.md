@@ -195,6 +195,7 @@ O gateway **se recusa a iniciar** se faltar o endereço de algum serviço da tab
 | `MS3_URL` | Sim | | Endereço do MS3 Demanda |
 | `MS4_URL` | Sim | | Endereço do MS4 Usuários |
 | `TRUST_PROXY` | Não | `1` | Quantos proxies existem na frente do gateway. Define de onde o gateway lê o IP do cliente para o limite de cadastros. Precisa ser um número. |
+| `CORS_ORIGINS` | Não | `http://localhost:3000` | Origens do front liberadas para chamar o gateway pelo navegador, separadas por vírgula. Só serve para desenvolvimento local. |
 
 Arquivo `.env.example` (copie para `.env` e ajuste):
 
@@ -388,7 +389,7 @@ Não é preciso mexer em mais nada.
 **Limitações conhecidas**
 
 - O limite de cadastros fica **na memória** do gateway: reinicia junto com ele e não é compartilhado entre várias instâncias (hoje existe uma só).
-- O gateway **não configura CORS**. Em produção front e gateway estão no mesmo domínio, então não precisa. Rodando o front localmente (`localhost:3000`) contra o gateway, pode ser necessário habilitar CORS.
+- - O CORS é liberado apenas para as origens de `CORS_ORIGINS` (padrão `http://localhost:3000`), para o front rodar localmente. Em produção front e gateway estão no mesmo domínio e o CORS não é usado.
 - O `/health` de cada microsserviço **não** é exposto pelo gateway; só o do próprio gateway.
 - Ainda não há testes automatizados; os testes são manuais (seção 12).
 

@@ -5,6 +5,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { AppModule } from './app.module';
+import { lerOrigensPermitidas, opcoesCors } from './config/cors';
 import { ROTAS } from './config/rotas';
 import { ProxyService } from './proxy/proxy.service';
 
@@ -18,6 +19,19 @@ async function bootstrap(): Promise<void> {
   });
   const config = app.get(ConfigService);
   const proxy = app.get(ProxyService);
+
+  // CORS: precisa vir ANTES de qualquer app.use (/internal, /ms1/health,
+  // limite de cadastros e rotas), para o navegador receber a resposta do
+  // preflight (OPTIONS) antes de o pedido chegar no proxy ou no limite.
+  // Serve só para desenvolvimento local (front em outra porta). Em produção
+  // front e gateway estão no mesmo domínio, então o navegador nem pede CORS.
+  app.enableCors(
+    opcoesCors(
+      lerOrigensPermitidas(
+        config.get<string>('CORS_ORIGINS', 'http://localhost:3000'),
+      ),
+    ),
+  );
 
   // Quantos proxies existem na frente do gateway (o da faculdade = 1).
   // Precisa ser número: com texto, o Express entenderia como um endereço IP.
